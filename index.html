@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+
+
+  <title>Pile Pop</title>
+
+  <meta name="viewport"
+        content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,minimal-ui=true"/>
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+
+  <meta name="renderer" content="webkit"/>
+  <meta name="force-rendering" content="webkit"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+  <meta name="msapplication-tap-highlight" content="no">
+
+  <meta name="full-screen" content="yes"/>
+  <meta name="x5-fullscreen" content="true"/>
+  <meta name="360-fullscreen" content="true"/>
+  <meta name="x5-page-mode" content="app">
+
+  <link rel="icon" href="./favicon.f01de.png">
+  <link rel="stylesheet" type="text/css" href="style.f76d1.css"/>
+
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #f7f4ec; }
+    #pokiBoot {
+      position: fixed; inset: 0; z-index: 999;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: #f7f4ec; color: #262a42;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: opacity .35s ease;
+    }
+    #pokiBoot h1 {
+      font-size: 30px; margin: 0 0 20px; letter-spacing: 2px; font-weight: 800;
+    }
+    #pokiDots { display: flex; gap: 10px; margin-bottom: 20px; }
+    #pokiDots i {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 3px solid #262a42; display: block;
+    }
+    #pokiBarWrap {
+      width: 230px; height: 14px; border-radius: 8px;
+      background: #ffffff; border: 3px solid #262a42; overflow: hidden;
+    }
+    #pokiBar { height: 100%; width: 0%; background: #48caac; transition: width .2s ease; }
+    #pokiPct { margin-top: 12px; font-size: 13px; color: #6c728e; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="pokiBoot">
+    <h1>PILE POP</h1>
+    <div id="pokiDots">
+      <i style="background:#ff8a80"></i><i style="background:#ffc749"></i>
+      <i style="background:#9b7ade"></i><i style="background:#48caac"></i>
+      <i style="background:#60a5f0"></i>
+    </div>
+    <div id="pokiBarWrap"><div id="pokiBar"></div></div>
+    <div id="pokiPct">0%</div>
+  </div>
+
+  <div id="GameDiv" cc_exact_fit_screen="true">
+      <div id="Cocos3dGameContainer">
+        <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
+      </div>
+    </div>
+
+  
+
+  
+
+<!-- Polyfills bundle. -->
+
+<script src="src/polyfills.bundle.5adbf.js" charset="utf-8"> </script>
+
+
+<!-- SystemJS support. -->
+<script src="src/system.bundle.543e6.js" charset="utf-8"> </script>
+
+<!-- Import map -->
+<script src="src/import-map.60dac.json" type="systemjs-importmap" charset="utf-8"> </script>
+
+<script>
+    System.import('./index.0e025.js').catch(function(err) { console.error(err); })
+</script>
+
+
+  <script>
+    (function () {
+      var boot = document.getElementById('pokiBoot');
+      var bar = document.getElementById('pokiBar');
+      var pct = document.getElementById('pokiPct');
+
+      function setProgress(v) {
+        v = Math.max(0, Math.min(100, Math.round(v)));
+        if (bar) bar.style.width = v + '%';
+        if (pct) pct.textContent = v + '%';
+      }
+
+      function hideBoot() {
+        if (!boot) return;
+        boot.style.opacity = '0';
+        setTimeout(function () { if (boot && boot.parentNode) boot.parentNode.removeChild(boot); }, 400);
+      }
+
+      // Game.ts drives these with the real asset progress and dismisses the
+      // boot screen on the first playable frame.
+      window.__pokiSetProgress = setProgress;
+      window.__pokiHideBoot = hideBoot;
+
+      // Poki hosts the game inside a long scrollable page: space / arrows /
+      // wheel must never scroll it out from under the player.
+      window.addEventListener('keydown', function (ev) {
+        if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', ' '].indexOf(ev.key) >= 0) {
+          ev.preventDefault();
+        }
+      }, { passive: false });
+      window.addEventListener('wheel', function (ev) { ev.preventDefault(); }, { passive: false });
+
+      function startEngine() {
+        System.import('./index.0e025.js').catch(function (err) { console.error(err); });
+      }
+      startEngine();
+    })();
+  </script>
+</body>
+</html>
