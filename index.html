@@ -86,9 +86,7 @@
 <!-- Import map -->
 <script src="src/import-map.fd9ea.json" type="systemjs-importmap" charset="utf-8"> </script>
 
-<script>
-    System.import('./index.41773.js').catch(function(err) { console.error(err); })
-</script>
+
 
 
   <script>
@@ -123,9 +121,96 @@
       }, { passive: false });
       window.addEventListener('wheel', function (ev) { ev.preventDefault(); }, { passive: false });
 
-      function startEngine() {
-        System.import('./index.41773.js').catch(function (err) { console.error(err); });
+      // ---- phase 1: engine download, 0 -> 55% ----
+      // SystemJS loads scripts by injecting <script src>, which gives no byte
+      // progress. So we count COMPLETED engine files against a known list and
+      // add a slow time-based creep, which keeps the bar honest and moving
+      // instead of a dead 0% for the whole 1.8 MB download.
+      var ENGINE_FILES = ["index.26c13.js", "cocos-js/cc.5e44b.js", "cocos-js/spine.asm-BCCB8IGt.js", "src/import-map.fd9ea.json", "src/settings.1a8e1.json", "application.658ec.js"];
+      var doneCount = 0;
+      var engineDone = false;
+      var PHASE1 = 55;
+      var t0 = Date.now();
+
+      function phase1() {
+        if (engineDone) return;
+        var frac = ENGINE_FILES.length ? doneCount / ENGINE_FILES.length : 0;
+        // time component: asymptotic, never reaches 1 on its own
+        var secs = (Date.now() - t0) / 1000;
+        var timeFrac = 1 - Math.exp(-secs / 25);
+        var v = Math.max(frac, timeFrac * 0.9) * PHASE1;
+        setProgress(Math.max(1, Math.min(PHASE1 - 1, v)));
       }
+
+      // Watch script/link tags the loader appends, plus fetch/XHR for JSON.
+      function markDone(url) {
+        if (engineDone || !url) return;
+        for (var i = 0; i < ENGINE_FILES.length; i++) {
+          if (url.indexOf(ENGINE_FILES[i]) >= 0) {
+            if (ENGINE_FILES[i].charAt(0) !== '!') {
+              ENGINE_FILES[i] = '!' + ENGINE_FILES[i];
+              doneCount++;
+              phase1();
+            }
+            return;
+          }
+        }
+      }
+
+      var obs = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var added = muts[i].addedNodes;
+          for (var j = 0; j < added.length; j++) {
+            var n = added[j];
+            if (n.tagName === 'SCRIPT' && n.src) {
+              n.addEventListener('load', function () { markDone(this.src); });
+              n.addEventListener('error', function () { markDone(this.src); });
+            }
+          }
+        }
+      });
+      obs.observe(document.documentElement, { childList: true, subtree: true });
+
+      if (window.fetch) {
+        var FetchOrig = window.fetch;
+        window.fetch = function (input) {
+          var url = typeof input === 'string' ? input : (input && input.url) || '';
+          var p = FetchOrig.apply(this, arguments);
+          p.then(function () { markDone(url); }).catch(function () {});
+          return p;
+        };
+      }
+      var OpenOrig = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (m, u) {
+        this.addEventListener('loadend', function () { markDone(String(u)); });
+        return OpenOrig.apply(this, arguments);
+      };
+
+      var tick = setInterval(phase1, 250);
+
+      function startEngine() {
+        System.import('./index.26c13.js')
+          .then(function () {
+            engineDone = true;
+            clearInterval(tick);
+            obs.disconnect();
+            setProgress(PHASE1);
+          })
+          .catch(function (err) {
+            engineDone = true;
+            clearInterval(tick);
+            obs.disconnect();
+            if (pct) pct.textContent = 'load failed';
+            console.error(err);
+          });
+      }
+
+      // ---- phase 2: art loading, 55 -> 100% (driven by Game.ts) ----
+      var realSet = setProgress;
+      window.__pokiSetProgress = function (v) {
+        realSet(PHASE1 + (Math.max(0, Math.min(100, v)) / 100) * (100 - PHASE1));
+      };
+
       startEngine();
     })();
   </script>
