@@ -126,7 +126,7 @@
       // progress. So we count COMPLETED engine files against a known list and
       // add a slow time-based creep, which keeps the bar honest and moving
       // instead of a dead 0% for the whole 1.8 MB download.
-      var ENGINE_FILES = ["index.26c13.js", "cocos-js/cc.5e44b.js", "cocos-js/spine.asm-BCCB8IGt.js", "src/import-map.fd9ea.json", "src/settings.1a8e1.json", "application.658ec.js"];
+      var ENGINE_FILES = ["index.3bae6.js", "cocos-js/cc.5e44b.js", "cocos-js/spine.asm-BCCB8IGt.js", "src/import-map.fd9ea.json", "src/settings.85051.json", "application.fc65b.js"];
       var doneCount = 0;
       var engineDone = false;
       var PHASE1 = 55;
@@ -189,7 +189,7 @@
       var tick = setInterval(phase1, 250);
 
       function startEngine() {
-        System.import('./index.26c13.js')
+        System.import('./index.3bae6.js')
           .then(function () {
             engineDone = true;
             clearInterval(tick);
